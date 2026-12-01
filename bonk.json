@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "bonk:font/bonk_icons.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "abcdefghijklmnop"
+      ]
+    }
+  ]
+}
