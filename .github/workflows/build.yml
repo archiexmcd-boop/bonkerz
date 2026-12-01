@@ -48,41 +48,6 @@ jobs:
           cp "$JAR" build/output/BONKReplica-26.3.jar
 
 
-      - name: Package resource pack
-        run: |
-          echo "Searching entire repository for resource packs..."
-
-          find . -type f -iname '*.zip' \
-            -not -path './.git/*' \
-            -not -path './build/*' -print
-
-          PACK=$(find . -type f -iname '*.zip' \
-            -not -path './.git/*' \
-            -not -path './build/*' | head -n 1)
-
-          if [ -z "$PACK" ]; then
-            echo "ERROR: No ZIP found anywhere in repository!"
-            exit 1
-          fi
-
-          echo "Found resource pack: $PACK"
-
-          mkdir -p build/resource-pack
-          unzip -oq "$PACK" -d build/resource-pack
-
-          META=$(find build/resource-pack -name pack.mcmeta -print -quit)
-
-          if [ -z "$META" ]; then
-            echo "ERROR: pack.mcmeta not found inside ZIP!"
-            exit 1
-          fi
-
-          PACK_DIR=$(dirname "$META")
-
-          cd "$PACK_DIR"
-          zip -qr "$GITHUB_WORKSPACE/build/output/BONK-ResourcePack-26.3.zip" .
-
-
       - name: Upload finished files
         uses: actions/upload-artifact@v4
         with:
