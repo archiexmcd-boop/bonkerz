@@ -1,0 +1,81 @@
+
+name: Build BONKReplica 26.3
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile BONKReplica
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Build plugin
+        run: gradle clean build
+
+      - name: Prepare output folder
+        run: mkdir -p build/output
+
+      - name: Copy plugin JAR
+        run: |
+          JAR=$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)
+
+          if [ -z "$JAR" ]; then
+            echo "ERROR: Plugin JAR not found!"
+            exit 1
+          fi
+
+          cp "$JAR" build/output/BONKReplica-26.3.jar
+
+      - name: Package resource pack
+        run: |
+          PACK=$(find . -maxdepth 3 -type f -iname '*ResourcePack*.zip' | head -n 1)
+
+          if [ -z "$PACK" ]; then
+            echo "ERROR: Resource pack ZIP not found!"
+            exit 1
+          fi
+
+          mkdir -p build/resource-pack
+          unzip -q "$PACK" -d build/resource-pack
+
+          META=$(find build/resource-pack -name pack.mcmeta -print -quit)
+
+          if [ -z "$META" ]; then
+            echo "ERROR: pack.mcmeta missing!"
+            exit 1
+          fi
+
+          PACK_DIR=$(dirname "$META")
+
+          cd "$PACK_DIR"
+          zip -qr "$GITHUB_WORKSPACE/build/output/BONK-ResourcePack-26.3.zip" .
+
+      - name: Upload finished files
+        uses: actions/upload-artifact@v4
+        with:
+          name: BONKReplica-26.3-Files
+          path: build/output/*
+          if-no-files-found: error
+          retention-days: 30
+
